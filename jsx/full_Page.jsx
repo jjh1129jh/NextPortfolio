@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ParticleBackground from "./particle_Bg.jsx";
 import SinglePage from "./single_Page.jsx";
@@ -15,8 +15,16 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
   const [totalArr, setTotalArr] = useState([]);
 
   // 가로 슬라이더의 현재 인덱스를 부모에서 관리 (도트 표시용)
-  const [currentSlide2, setCurrentSlide2] = useState(0); // 2페이지(Personal)
-  const [currentSlide3, setCurrentSlide3] = useState(0); // 3페이지(Commercial)
+  const [currentSlide2, setCurrentSlide2] = useState(() => {
+    const lastPage = sessionStorage.getItem('lastVerticalPage');
+    const lastSlide = sessionStorage.getItem('lastPortfolioSlide');
+    return (lastPage === '2' && lastSlide) ? parseInt(lastSlide, 10) : 0;
+  }); // 2페이지(Personal)
+  const [currentSlide3, setCurrentSlide3] = useState(() => {
+    const lastPage = sessionStorage.getItem('lastVerticalPage');
+    const lastSlide = sessionStorage.getItem('lastPortfolioSlide');
+    return (lastPage === '3' && lastSlide) ? parseInt(lastSlide, 10) : 0;
+  }); // 3페이지(Commercial)
 
   useEffect(() => {
     const lastPage = sessionStorage.getItem('lastVerticalPage');
@@ -192,31 +200,22 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
 // 가로 슬라이더 컴포넌트
 export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrentSlide, isMobile, bgClass }) {
   const scrollRef = useRef(null);
-  const timerRef = useRef(null);
   const router = useRouter();
 
   const [isDrag, setIsDrag] = useState(false);
   const [startX, setStartX] = useState(0);
   const [initialX, setInitialX] = useState(0);
   const [startTime, setStartTime] = useState(0);
-  const [activeId, setActiveId] = useState(null);
   const [isIgnoreClick, setIsIgnoreClick] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const lastSlide = sessionStorage.getItem('lastPortfolioSlide');
-    if (lastSlide && scrollRef.current) {
+    const lastPage = sessionStorage.getItem('lastVerticalPage');
+    if (lastSlide && lastPage === String(pageIdx) && scrollRef.current) {
       const slideIndex = parseInt(lastSlide, 10);
-      setCurrentSlide(slideIndex);
-      setTimeout(() => {
-        if (scrollRef.current) {
-          scrollRef.current.scrollTo({
-            left: slideIndex * scrollRef.current.offsetWidth,
-            behavior: "auto"
-          });
-        }
-      }, 0);
+      scrollRef.current.scrollLeft = slideIndex * scrollRef.current.offsetWidth;
     }
-  }, []);
+  }, [pageIdx]);
 
   const getX = (e) => (e.touches ? e.touches[0].pageX : e.pageX);
 
@@ -324,51 +323,31 @@ export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrent
                 <div className="w-full h-[50%] md:h-[65%] flex flex-col items-center justify-end md:justify-center gap-3">
                   <p className="w-full text-[11px] md:text-[13px] 2xl:text-[14px] text-white text-center weight-clear-300 opacity-40">이미지를 클릭하면 상세페이지로 이동합니다.</p>
                   <div
-                    className={`mx-auto w-full md:w-auto md:h-full aspect-video relative group pointer-events-auto 
-                    ${isMobile ? 'cursor-pointer' : (activeId === item.id ? 'cursor-pointer' : 'cursor-not-allowed')}`}
-                    onMouseEnter={() => {
-                      if (!isMobile) timerRef.current = setTimeout(() => setActiveId(item.id), 500);
-                    }}
-                    onMouseLeave={() => {
-                      if (!isMobile) {
-                        clearTimeout(timerRef.current);
-                        setActiveId(null);
-                      }
-                    }}
+                    className="mx-auto w-full md:w-auto md:h-full aspect-video relative group cursor-pointer pointer-events-auto"
                   >
                     <div
-                      className={`w-full h-full bg-gray-800 rounded-[10px] relative transition-all duration-300 ease-out
-                    ${!isMobile && activeId === item.id ? 'scale-[1.02] shadow-2xl' : 'scale-100 shadow-none'}`}
+                      className="w-full h-full bg-gray-800 rounded-[10px] relative transition-all duration-300 ease-out scale-100 shadow-none md:group-hover:scale-[1.02] md:group-hover:shadow-2xl"
                       onClick={(e) => {
-                        if (isMobile || activeId === item.id) {
-                          if (!isDrag && !isIgnoreClick) {
-                            sessionStorage.setItem('lastPortfolioSlide', currentSlide.toString());
-                            sessionStorage.setItem('lastVerticalPage', pageIdx.toString());
-                            router.push(`/portfolio/${item.id}`);
-                          }
-                        } else {
-                          e.preventDefault();
+                        if (!isDrag && !isIgnoreClick) {
+                          sessionStorage.setItem('lastPortfolioSlide', currentSlide.toString());
+                          sessionStorage.setItem('lastVerticalPage', pageIdx.toString());
+                          router.push(`/portfolio/${item.id}`);
                         }
                       }}
                     >
-                      {!isMobile && (
-                        <div
-                          className={`absolute -inset-[2px] md:-inset-[4px] rounded-[12px] z-0 transition-opacity duration-300
-                    ${activeId === item.id ? 'opacity-100' : 'opacity-0'}`}
-                          style={{
-                            background: 'linear-gradient(60deg, #5f86f2, #a65ff2, #f25fd0, #f25f61, #f2cb5f, #abf25f, #5ff281, #5ff2f0)',
-                            backgroundSize: '300% 300%',
-                            animation: 'moveGradient 2s linear infinite',
-                          }}
-                        />
-                      )}
+                      <div
+                        className="absolute -inset-[2px] md:-inset-[4px] rounded-[12px] z-0 transition-opacity duration-300 opacity-0 md:group-hover:opacity-100"
+                        style={{
+                          background: 'linear-gradient(60deg, #5f86f2, #a65ff2, #f25fd0, #f25f61, #f2cb5f, #abf25f, #5ff281, #5ff2f0)',
+                          backgroundSize: '300% 300%',
+                          animation: 'moveGradient 2s linear infinite',
+                        }}
+                      />
                       <div className="absolute inset-0 bg-[#181818] rounded-[10px] z-10" />
-                      <div className={`relative z-20 w-full h-full flex items-center justify-center overflow-hidden rounded-[10px] border ${activeId === item.id ? "border-transparent" : "border-white/20"}`}>
-                        {activeId === item.id ? (
-                          <div className={`absolute w-full h-full bg-black/20 z-50 opacity-100 duration-500 flex items-end justify-center animate-fadeIn`}>
-                            <span className="hidden 2xl:block font-orbitron opacity-80 text-2xl mb-10 tracking-wider">VIEW PROJECT</span>
-                          </div>
-                        ) : null}
+                      <div className="relative z-20 w-full h-full flex items-center justify-center overflow-hidden rounded-[10px] border border-white/20 md:group-hover:border-transparent transition-colors duration-300">
+                        <div className="absolute w-full h-full bg-black/20 z-50 opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pointer-events-none">
+                          <span className="hidden 2xl:block font-orbitron opacity-80 text-2xl mb-10 tracking-wider">VIEW PROJECT</span>
+                        </div>
                         <img className="w-full h-auto rounded-[10px] pointer-events-none" src={item.MainImages} alt={item.name} />
                       </div>
                     </div>

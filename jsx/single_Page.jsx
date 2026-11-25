@@ -209,7 +209,7 @@ export function PageNum5({pageIdx}) { // 5페이지 - 인적사항 + Footer
                                 <li className="max-[350px]:text-[11px] text-[12px] md:text-[14px] 2xl:text-[18px] whitespace-nowrap weight-clear-300">미림미디어랩 [ 프리랜서 ]<Br/>( 2023.10 ~ 2023.12 )</li>
                                 <li className="max-[350px]:text-[11px] text-[12px] md:text-[14px] 2xl:text-[18px] whitespace-nowrap weight-clear-300">다락컴퍼니  [ 정규직 ]<Br/>( 2024.02 ~ 2025.04 )</li>
                                 <li className="max-[350px]:text-[11px] text-[12px] md:text-[14px] 2xl:text-[18px] whitespace-nowrap weight-clear-300">비즈엠디지 [ 프리랜서 ]<Br/>( 2025.06 ~ 2025.10 )</li>
-                                <li className="max-[350px]:text-[11px] text-[12px] md:text-[14px] 2xl:text-[18px] whitespace-nowrap weight-clear-300">리얼스터디 [ 프리랜서 ]<br className="hidden md:inline-block"/><span className="md:hidden"> - </span>( 2025.10 ~ 2026.02 )</li>
+                                <li className="max-[350px]:text-[11px] text-[12px] md:text-[14px] 2xl:text-[18px] whitespace-nowrap weight-clear-300">리얼스터디 [ 계약직 ]<br className="hidden md:inline-block"/><span className="md:hidden"> - </span>( 2025.10 ~ 2026.02 )</li>
                                 <li className="max-[350px]:text-[11px] text-[12px] md:text-[14px] 2xl:text-[18px] whitespace-nowrap weight-clear-300">스트리밍웨이  [ 정규직 ]<br className="hidden md:inline-block"/><span className="md:hidden"> - </span>( 2026.06 ~ ing )</li>
                             </ul>
                         </div>
