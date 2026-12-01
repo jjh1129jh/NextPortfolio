@@ -16,17 +16,20 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
 
   // 가로 슬라이더의 현재 인덱스를 부모에서 관리 (도트 표시용)
   const [currentSlide2, setCurrentSlide2] = useState(() => {
+    if (typeof window === 'undefined') return 0;
     const lastPage = sessionStorage.getItem('lastVerticalPage');
     const lastSlide = sessionStorage.getItem('lastPortfolioSlide');
     return (lastPage === '2' && lastSlide) ? parseInt(lastSlide, 10) : 0;
   }); // 2페이지(Personal)
   const [currentSlide3, setCurrentSlide3] = useState(() => {
+    if (typeof window === 'undefined') return 0;
     const lastPage = sessionStorage.getItem('lastVerticalPage');
     const lastSlide = sessionStorage.getItem('lastPortfolioSlide');
     return (lastPage === '3' && lastSlide) ? parseInt(lastSlide, 10) : 0;
   }); // 3페이지(Commercial)
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const lastPage = sessionStorage.getItem('lastVerticalPage');
     if (lastPage && containerRef.current) {
       const pageIndex = parseInt(lastPage, 10);
@@ -209,6 +212,7 @@ export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrent
   const [isIgnoreClick, setIsIgnoreClick] = useState(false);
 
   useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
     const lastSlide = sessionStorage.getItem('lastPortfolioSlide');
     const lastPage = sessionStorage.getItem('lastVerticalPage');
     if (lastSlide && lastPage === String(pageIdx) && scrollRef.current) {
