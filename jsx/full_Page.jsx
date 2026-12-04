@@ -29,24 +29,6 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
   }); // 3페이지(Commercial)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const lastPage = sessionStorage.getItem('lastVerticalPage');
-    if (lastPage && containerRef.current) {
-      const pageIndex = parseInt(lastPage, 10);
-      const section = document.getElementById(`section-${pageIndex}`);
-      if (section) {
-        // scrollIntoView가 제대로 작동하지 않을 수 있으므로, 컨테이너를 직접 스크롤합니다.
-        setTimeout(() => {
-          containerRef.current.scrollTo({
-            top: section.offsetTop,
-            behavior: 'smooth'
-          });
-        }, 100);
-      }
-    }
-  }, [totalArr]);
-
-  useEffect(() => {
     if (totalArr.length === 0) return;
 
     const observer = new IntersectionObserver(
@@ -104,14 +86,12 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
         {totalArr.map((_, i) => {
           const pageIdx = i + 1;
           return (
-            <div key={pageIdx}>
-              <div className="relative w-full h-full overflow-hidden bg-transparent z-50">
-                <ParticleBackground currentPage={currentPage} key={currentPage} />
-              </div>
+            <div key={pageIdx} className="relative">
               <section
                 id={`section-${pageIdx}`}
                 className="snap-section w-full h-dvh snap-start snap-always flex items-center justify-center relative overflow-hidden z-51"
               >
+                <ParticleBackground currentPage={currentPage} key={currentPage} />
                 {/* 1페이지: Page Down 가이드 추가 */}
                 {pageIdx === 1 && (
                   <>
@@ -134,6 +114,7 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
                     currentSlide={currentSlide2}
                     setCurrentSlide={setCurrentSlide2}
                     isMobile={isMobile}
+                    currentPage={currentPage}
                   />
                 )}
                 {/* 3페이지: Commercial */}
@@ -144,6 +125,7 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
                     currentSlide={currentSlide3}
                     setCurrentSlide={setCurrentSlide3}
                     isMobile={isMobile}
+                    currentPage={currentPage}
                   />
                 )}
 
@@ -201,7 +183,7 @@ export default function FullPageScroll({ dataobjA, dataobjB }) {
 }
 
 // 가로 슬라이더 컴포넌트
-export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrentSlide, isMobile, bgClass }) {
+export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrentSlide, isMobile, bgClass, currentPage }) {
   const scrollRef = useRef(null);
   const router = useRouter();
 
@@ -218,8 +200,20 @@ export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrent
     if (lastSlide && lastPage === String(pageIdx) && scrollRef.current) {
       const slideIndex = parseInt(lastSlide, 10);
       scrollRef.current.scrollLeft = slideIndex * scrollRef.current.offsetWidth;
+      setCurrentSlide(slideIndex);
     }
-  }, [pageIdx]);
+  }, [pageIdx, setCurrentSlide]);
+
+  const handleScroll = () => {
+    if (!scrollRef.current || !sliderData) return;
+    const width = scrollRef.current.offsetWidth;
+    const currentScroll = scrollRef.current.scrollLeft;
+    const targetIndex = Math.round(currentScroll / width);
+    const clampedIndex = Math.max(0, Math.min(targetIndex, sliderData.length - 1));
+    if (clampedIndex !== currentSlide) {
+      setCurrentSlide(clampedIndex);
+    }
+  };
 
   const getX = (e) => (e.touches ? e.touches[0].pageX : e.pageX);
 
@@ -304,6 +298,7 @@ export function HorizontalSlider({ sliderData, pageIdx, currentSlide, setCurrent
 
       <div
         ref={scrollRef}
+        onScroll={handleScroll}
         onMouseDown={onDragStart}
         onMouseMove={onDragMove}
         onMouseUp={onDragEnd}
